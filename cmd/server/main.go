@@ -1,6 +1,7 @@
 package main
 
 import (
+	"GoSearch/common/etcd"
 	"GoSearch/config"
 	"GoSearch/internal/api"
 	"GoSearch/internal/pipeline"
@@ -70,6 +71,18 @@ func main() {
 			log.Fatalf("Server failed:%v", err)
 		}
 	}()
+	//注册
+	registry, err := etcd.ServiceRegister(
+		context.Background(),
+		[]string{"47.105.117.129:2379"},
+		"/service/gosearch",
+		"127.0.0.1:8888",
+		10,
+	)
+	if err != nil {
+		log.Fatalf("Etcd register failed: %v", err)
+	}
+	defer registry.Close()
 
 	ctxSave, ctxCancel := context.WithCancel(context.Background())
 

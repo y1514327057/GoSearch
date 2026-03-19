@@ -1,8 +1,10 @@
 package api
 
 import (
+	"GoSearch/enum"
 	"GoSearch/internal/pipeline"
 	"GoSearch/internal/searchcontext"
+	"GoSearch/internal/searchcontextv2"
 	"GoSearch/mysearchengine"
 	"context"
 	"encoding/json"
@@ -28,6 +30,7 @@ func SetupHandler(pipeline *pipeline.Pipeline, engine *mysearchengine.SimpleEngi
 	mux.HandleFunc("/search", search(pipeline))
 	mux.HandleFunc("/adddoc", addDoc(engine))
 	mux.HandleFunc("/deldoc", delDoc(engine))
+	mux.HandleFunc("/searchv2", searchV2(pipeline))
 	return mux
 }
 func search(pipeline *pipeline.Pipeline) http.HandlerFunc {
@@ -189,4 +192,34 @@ func validateAndFill(req *searchcontext.SearchRequest) string {
 		return "Search depth too deep,please refine your pages and your limit"
 	}
 	return ""
+}
+
+func searchV2(pipeline *pipeline.Pipeline) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		//解析JSON
+		var req searchcontextv2.SearchRequestV2
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			http.Error(w, "Invalid request", 400)
+			return
+		}
+		ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
+		defer cancel()
+		sc := &searchcontextv2.SearchContextV2{
+			Ctx:    ctx,
+			Cancel: cancel,
+			UserID: req.UserID,
+			Scene:  determineScene(req),
+		}
+		sc.RuntimeParams.Types = req.Types
+		sc.RuntimeParams.SortStrategy = req.SortBy
+		sc.RuntimeParams.Limit = req.Limit
+		sc.RuntimeParams.Page = req.Page
+		sc.Signals.RawQuery = req.Query
+	}
+}
+func determineScene(req searchcontextv2.SearchRequestV2) string {
+	if strings.TrimSpace(req.Query) == "" {
+		return enum.SceneRecommend
+	}
+	return enum.SceneSearch
 }

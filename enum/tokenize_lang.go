@@ -2,6 +2,7 @@ package enum
 
 type Lang string
 
+// 分词逻辑
 const (
 	LangEN Lang = "en"
 	LangCN Lang = "cn"
