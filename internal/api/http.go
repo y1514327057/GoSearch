@@ -30,7 +30,11 @@ func SetupHandler(pipeline *pipeline.Pipeline, engine *mysearchengine.SimpleEngi
 	mux.HandleFunc("/search", search(pipeline))
 	mux.HandleFunc("/adddoc", addDoc(engine))
 	mux.HandleFunc("/deldoc", delDoc(engine))
-	mux.HandleFunc("/searchv2", searchV2(pipeline))
+	return mux
+}
+func SetupHandlerV2(pipeline *pipeline.PipelineV2, engine *mysearchengine.SimpleEngine) http.Handler {
+	mux := http.NewServeMux()
+	mux.Handle("/searchv2", searchV2(pipeline))
 	return mux
 }
 func search(pipeline *pipeline.Pipeline) http.HandlerFunc {
@@ -229,12 +233,20 @@ func searchV2(pipeline *pipeline.PipelineV2) http.HandlerFunc {
 			json.NewEncoder(w).Encode(searchcontext.SearchResponse{
 				Total: 0,
 				Data:  []any{},
-				Extra: "Due to Abort Strategy,Data is nil:" + sc.AbortedReason,
+				Extra: "Due to Abort Strategy,Data is nil:" + sc.AbortReason,
 			})
 			//提前退出
 			return
 		}
-
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+		encoder := json.NewEncoder(w)
+		encoder.SetIndent("", "    ")
+		var tmpResp SearchInternalResponse
+		tmpResp.Code = http.StatusOK
+		tmpResp.Message = "Search Successfully"
+		tmpResp.Data = sc.FinalList
+		encoder.Encode(tmpResp)
 	}
 }
 
