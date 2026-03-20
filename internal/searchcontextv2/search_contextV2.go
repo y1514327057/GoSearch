@@ -4,12 +4,24 @@ import (
 	"GoSearch/mysearchengine"
 	"context"
 	"sync"
+	"time"
 )
+
+type NodeState struct {
+	NodeName string
+	Status   string // Success, Skipped, Fallbacked, Ignored, Failed
+	ErrMsg   string
+	Duration time.Duration
+}
 
 type SearchContextV2 struct {
 	//生命周期
 	Ctx    context.Context
 	Cancel context.CancelFunc
+	//运行轨迹
+	MuState  sync.Mutex
+	MuLog    sync.Mutex
+	TraceLog []NodeState
 	//推荐
 	//Scene决定谁去执行
 	Scene  string
@@ -42,4 +54,20 @@ type SearchContextV2 struct {
 	Abort       bool
 	AbortReason string
 	FailedNode  string
+}
+
+// 并发安全添加
+func (s *SearchContextV2) RecordStat(nodestate NodeState) {
+	s.MuState.Lock()
+	defer s.MuState.Unlock()
+	s.TraceLog = append(s.TraceLog, nodestate)
+}
+
+// 处理熔断
+func (s *SearchContextV2) SetAbort(reason string, nodeName string) {
+	s.MuState.Lock()
+	defer s.MuState.Unlock()
+	s.Abort = true
+	s.AbortReason = reason
+	s.FailedNode = nodeName
 }

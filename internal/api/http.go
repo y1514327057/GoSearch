@@ -194,7 +194,8 @@ func validateAndFill(req *searchcontext.SearchRequest) string {
 	return ""
 }
 
-func searchV2(pipeline *pipeline.Pipeline) http.HandlerFunc {
+// 搜索&推荐
+func searchV2(pipeline *pipeline.PipelineV2) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		//解析JSON
 		var req searchcontextv2.SearchRequestV2
@@ -202,7 +203,7 @@ func searchV2(pipeline *pipeline.Pipeline) http.HandlerFunc {
 			http.Error(w, "Invalid request", 400)
 			return
 		}
-		ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
+		ctx, cancel := context.WithTimeout(r.Context(), 3*time.Second)
 		defer cancel()
 		sc := &searchcontextv2.SearchContextV2{
 			Ctx:    ctx,
@@ -210,16 +211,43 @@ func searchV2(pipeline *pipeline.Pipeline) http.HandlerFunc {
 			UserID: req.UserID,
 			Scene:  determineScene(req),
 		}
+		//填充参数
 		sc.RuntimeParams.Types = req.Types
 		sc.RuntimeParams.SortStrategy = req.SortBy
 		sc.RuntimeParams.Limit = req.Limit
 		sc.RuntimeParams.Page = req.Page
 		sc.Signals.RawQuery = req.Query
+		if err := pipeline.EngineRunV2(sc); err != nil {
+			w.WriteHeader(http.StatusInternalServerError)
+			json.NewEncoder(w).Encode(map[string]any{
+				"error": err.Error(),
+			})
+			return
+		}
+		if sc.Abort {
+			w.WriteHeader(http.StatusOK)
+			json.NewEncoder(w).Encode(searchcontext.SearchResponse{
+				Total: 0,
+				Data:  []any{},
+				Extra: "Due to Abort Strategy,Data is nil:" + sc.AbortedReason,
+			})
+			//提前退出
+			return
+		}
+
 	}
 }
+
+// 判断Scene
 func determineScene(req searchcontextv2.SearchRequestV2) string {
-	if strings.TrimSpace(req.Query) == "" {
+	if req.Scene != "" {
+		return req.Scene
+	}
+	if strings.TrimSpace(req.Query) != "" {
+		return enum.SceneSearch
+	}
+	if strings.TrimSpace(req.Query) == "" && req.UserID != "" {
 		return enum.SceneRecommend
 	}
-	return enum.SceneSearch
+	return enum.SceneHot
 }

@@ -13,7 +13,7 @@ type Pipeline struct {
 	plan  []Node
 }
 
-// 有参构造函数
+// 有参构造
 func NewPipeline(nodes ...Node) (*Pipeline, error) {
 	p := &Pipeline{
 		nodes: nodes,
@@ -24,9 +24,11 @@ func NewPipeline(nodes ...Node) (*Pipeline, error) {
 	return p, nil
 }
 
+// DAG建图
 func (p *Pipeline) build() error {
 	produced := make(map[string]bool)
 	remaining := make(map[string]Node)
+	//构建未执行节点
 	for _, n := range p.nodes {
 		remaining[n.Name()] = n
 	}
@@ -48,19 +50,22 @@ func (p *Pipeline) build() error {
 			return fmt.Errorf("pipeline build failed:circular or missing dependencies")
 		}
 	}
+	//运行计划
 	p.plan = plan
 	return nil
 }
 
-//是否满足了条件
+// 是否满足了条件
 func canRun(n Node, produced map[string]bool) bool {
 	for _, req := range n.Requires() {
+		//判断是否还有依赖项
 		if !produced[req] {
 			return false
 		}
 	}
 	return true
 }
+
 func (p *Pipeline) EngineRun(ctx *searchcontext.SearchContext) error {
 	for _, node := range p.plan {
 		//如果前面的节点 给Abort状态改成true Stop
