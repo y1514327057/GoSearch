@@ -2,6 +2,7 @@ meili_search:
   url: 47.105.117.129
   port: 7700
   password: yaotianshuo1514327057
-
-llm:
-  base_url: "https://dashscope.aliyuncs.com/compatible-mode/v1"
+deepseek:
+  siliconflow_api: "https://api.siliconflow.cn/v1"
+  siliconflow_token: "sk-xuobbxyivghuwcllsxnpzrgccozbxnufvuzwywglpxftxswm"
+  model_name: "deepseek-ai/DeepSeek-V3.2"
