@@ -20,7 +20,7 @@ func (n *Embedding) Scene() []string {
 	return []string{"*"}
 }
 func (n *Embedding) Run(ctx *searchcontextv2.SearchContextV2) error {
-	//LLM调用->权重分配
+	//向量化 语句+用户画像
 	return nil
 }
 func (n *Embedding) Strategy() enum.FailureStrategy {

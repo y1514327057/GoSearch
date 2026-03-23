@@ -2,6 +2,7 @@ package main
 
 import (
 	"GoSearch/common/etcd"
+	"GoSearch/common/redis"
 	"GoSearch/config"
 	"GoSearch/internal/api"
 	"GoSearch/internal/pipeline"
@@ -23,7 +24,11 @@ var engine *mysearchengine.SimpleEngine
 
 func main() {
 	config.InitConfig()
-
+	//Redis
+	if err := redis.InitRedis(); err != nil {
+		log.Fatalf("Failed to connect to Redis: %v", err)
+	}
+	log.Println("Redis Init Successfully")
 	//RDB PathFile
 	snapshotPath := "./data/snapshot"
 	//AOF PathFile

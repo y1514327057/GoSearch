@@ -3,6 +3,7 @@ package config
 import (
 	_ "embed"
 	"fmt"
+	"time"
 
 	"gopkg.in/yaml.v3"
 )
@@ -19,9 +20,21 @@ type LLM struct {
 	APIKey  string `yaml:"api_key"`
 	BaseURL string `yaml:"base_url"`
 }
+type Redis struct {
+	Host         string        `yaml:"host"`
+	Port         int           `yaml:"port"`
+	Password     string        `yaml:"password"`
+	DB           int           `yaml:"db"`
+	PoolSize     int           `yaml:"pool_size"`
+	MinIdleConns int           `yaml:"min_idle_conns"`
+	DialTimeout  time.Duration `yaml:"dial_timeout"`
+	ReadTimeout  time.Duration `yaml:"read_timeout"`
+	WriteTimeout time.Duration `yaml:"write_timeout"`
+}
 type Config struct {
 	MeiliSearch `yaml:"meili_search"`
 	LLM         `yaml:"llm"`
+	Redis       `yaml:"redis"`
 }
 
 var Cfg Config

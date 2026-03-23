@@ -6,3 +6,16 @@ deepseek:
   siliconflow_api: "https://api.siliconflow.cn/v1"
   siliconflow_token: "sk-xuobbxyivghuwcllsxnpzrgccozbxnufvuzwywglpxftxswm"
   model_name: "deepseek-ai/DeepSeek-V3.2"
+
+redis:
+  host: "127.0.0.1"
+  port: 6379
+  password: ""
+  db: 0
+  #连接池配置
+  pool_size: 100 # 最大连接数
+  min_idle_conns: 10 # 最小空闲连接数
+  dial_timeout: 5s # 连接超时
+  read_timeout: 3s # 读取超时
+  write_timeout: 3s # 写入超时
+

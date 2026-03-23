@@ -25,9 +25,10 @@ type SearchContextV2 struct {
 	TraceLog []NodeState
 	//推荐
 	//Scene决定谁去执行
-	Scene  string
-	UserID string
-	//运行时参数
+	Scene     string
+	UserID    string
+	IsTourist bool
+	//查询传入参数
 	RuntimeParams struct {
 		Types        []string
 		SortStrategy []string
