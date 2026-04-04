@@ -32,8 +32,9 @@ func (n *EmbeddingNode) HandleFallback(ctx *searchcontext.SearchContext, err err
 	log.Println("[Warning] EmbeddingNode Failed,Fallback to TEXT search,Reason:", err)
 	return nil
 }
+
 func (n *EmbeddingNode) Run(ctx *searchcontext.SearchContext) error {
-	//调用Python的FastEmbed,获取向量
+	//调用Python的FastEmbed库,获取512维度向量
 	rawQuery := ctx.RawRequest.Query
 	texts := []string{rawQuery}
 	vector, err := n.callEmbeddingService(texts)

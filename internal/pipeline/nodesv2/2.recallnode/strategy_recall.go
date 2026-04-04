@@ -12,7 +12,7 @@ func (n *StrategyRecall) Name() string {
 	return "strategy_recall"
 }
 func (n *StrategyRecall) Requires() []string {
-	return []string{""}
+	return []string{"term_extract"}
 }
 func (n *StrategyRecall) Produces() []string {
 	return []string{""}

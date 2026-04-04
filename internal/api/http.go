@@ -3,7 +3,9 @@ package api
 import (
 	"GoSearch/enum"
 	"GoSearch/internal/pipeline"
+	"GoSearch/internal/pipeline/model"
 	"GoSearch/internal/searchcontext"
+	"GoSearch/internal/searchcontextdetect"
 	"GoSearch/internal/searchcontextv2"
 	"GoSearch/mysearchengine"
 	"context"
@@ -36,6 +38,58 @@ func SetupHandlerV2(pipeline *pipeline.PipelineV2, engine *mysearchengine.Simple
 	mux := http.NewServeMux()
 	mux.Handle("/searchv2", searchV2(pipeline))
 	return mux
+}
+func DetectHandler(pipeline *pipeline.PipelineDetect) http.Handler {
+	mux := http.NewServeMux()
+	mux.Handle("/detect", detectFile(pipeline))
+	return mux
+}
+func detectFile(pipeline *pipeline.PipelineDetect) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		defer r.Body.Close()
+		if r.Method != http.MethodPost {
+			http.Error(w, "Only Post allowed", http.StatusMethodNotAllowed)
+			return
+		}
+		var req model.DetectRequest
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			http.Error(w, "Invalid JSON", http.StatusBadRequest)
+			return
+		}
+		if req.Text == "" {
+			http.Error(w, "Text is empty", http.StatusBadRequest)
+			return
+		}
+		var searchcontext searchcontextdetect.SearchContextDetect
+		searchcontext.Text = req.Text
+		ctx, cancel := context.WithTimeout(r.Context(), 3*time.Second)
+		defer cancel()
+		searchcontext.Ctx = ctx
+		if err := pipeline.EngineRunDetect(&searchcontext); err != nil {
+			w.WriteHeader(http.StatusInternalServerError)
+			json.NewEncoder(w).Encode(map[string]any{
+				"error": err.Error(),
+			})
+			return
+		}
+		if searchcontext.Abort {
+			w.WriteHeader(http.StatusOK)
+			json.NewEncoder(w).Encode(model.DetectResponse{
+				IsMalicious: searchcontext.IsMalicious,
+				Reason:      searchcontext.Reason,
+			})
+			//提前退出
+			return
+		}
+		//Ignore Fallback 不完美的数据+降级保底策略
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+		resp := model.DetectResponse{
+			IsMalicious: searchcontext.IsMalicious,
+			Reason:      searchcontext.Reason,
+		}
+		json.NewEncoder(w).Encode(resp)
+	}
 }
 func search(pipeline *pipeline.Pipeline) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -175,7 +229,7 @@ func delDoc(engine *mysearchengine.SimpleEngine) http.HandlerFunc {
 	}
 }
 
-// Params Check
+// Params Check && Params Default Fill
 func validateAndFill(req *searchcontext.SearchRequest) string {
 	req.Query = strings.TrimSpace(req.Query)
 	if req.Query == "" {

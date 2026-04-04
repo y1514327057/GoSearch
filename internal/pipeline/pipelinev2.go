@@ -75,6 +75,7 @@ func (p *PipelineV2) EngineRunV2(ctx *searchcontextv2.SearchContextV2) error {
 				err := n.Run(ctx)
 				duration := time.Since(start)
 				stat := searchcontextv2.NodeState{
+					UserId:   ctx.UserID,
 					NodeName: n.Name(),
 					Duration: duration,
 				}

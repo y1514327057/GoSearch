@@ -20,7 +20,8 @@ func (n *Embedding) Scene() []string {
 	return []string{"*"}
 }
 func (n *Embedding) Run(ctx *searchcontextv2.SearchContextV2) error {
-	//向量化 语句+用户画像
+	//向量化 （语句+用户画像)
+	//调用fastembed->512维度
 	return nil
 }
 func (n *Embedding) Strategy() enum.FailureStrategy {

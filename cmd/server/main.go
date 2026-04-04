@@ -45,7 +45,7 @@ func main() {
 		fmt.Println(err)
 	}
 
-	//初始化pipeline
+	//Init-pipeline
 	pipe, err := pipeline.NewPipeline(
 		&nodes.NormalizeNode{},
 		tokenizeNode,

@@ -4,8 +4,6 @@ import (
 	"GoSearch/enum"
 	"GoSearch/internal/pipeline"
 	"GoSearch/internal/searchcontext"
-	"fmt"
-	"strings"
 )
 
 //风控管理节点
@@ -27,17 +25,13 @@ func (n *SafetyNode) Strategy() enum.FailureStrategy {
 	return enum.Abort
 }
 func (n *SafetyNode) Run(ctx *searchcontext.SearchContext) error {
-	//TODO检测违禁词---->需要模型检测
 	query := ctx.State.NormalizedQuery
-	//TODO AI过滤
-	blackList := []string{"A", "B", "C"}
-	for _, word := range blackList {
-		if strings.Contains(query, word) {
-			ctx.Abort = true
-			ctx.AbortedReason = fmt.Sprintf("sensitive content detected:[%s]", word)
-			return nil
-		}
-	}
 	ctx.State.SafetyQuery = query
 	return nil
 }
+
+//正则
+
+//向量相似度
+
+//AI推理模型

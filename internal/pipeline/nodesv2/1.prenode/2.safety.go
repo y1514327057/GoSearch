@@ -23,10 +23,14 @@ func (n *Safety) Scene() []string {
 	return []string{"*"}
 }
 func (n *Safety) Strategy() enum.FailureStrategy {
-	return enum.Abort
+	return enum.FastFail
 }
 
 func (n *Safety) Run(ctx *searchcontextv2.SearchContextV2) error {
+	if ctx.IsZeroQuery {
+		//零查询 走热门/推荐
+		return nil
+	}
 	// 模拟敏感词过滤
 	//TODO模型构建
 	blackList := []string{"违禁词1", "违禁词2"}

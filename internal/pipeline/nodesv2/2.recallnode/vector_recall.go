@@ -12,7 +12,7 @@ func (n *VectorRecall) Name() string {
 	return "vector_recall"
 }
 func (n *VectorRecall) Requires() []string {
-	return []string{""}
+	return []string{"term_extract"}
 }
 func (n *VectorRecall) Produces() []string {
 	return []string{""}

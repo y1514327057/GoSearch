@@ -20,10 +20,11 @@ func (n *LLMExpandNode) Produces() []string {
 	return []string{"LLMExpandTokens"}
 }
 
-// 不是必须的 执行失败直接忽略
 func (n *LLMExpandNode) Strategy() enum.FailureStrategy {
 	return enum.Ignore
 }
+
+// 利用LLM分析意图+分配权重+拓展
 func (n *LLMExpandNode) Run(ctx *searchcontext.SearchContext) error {
 	// tokens := ctx.State.Tokens
 	// res := make([]string, 0, len(tokens))

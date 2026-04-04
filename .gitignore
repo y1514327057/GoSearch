@@ -1,3 +1,41 @@
+# --- IDE & Editor ---
 .idea/
+.vscode/
+*.swp
+*.swo
+
+# --- Binaries & Executables ---
+# 过滤 Go 编译后的二进制文件
+/bin/
+/out/
+GoSearch.exe
+GoSearch
+
+# 过滤 Rust 编译产物
+/target/
+
+# 过滤 C++ 编译产物
+*.o
+*.obj
+*.exe
+/build/
+
+# --- Data & Logs ---
+# 过滤你提到的 data 目录和日志
 data/
 *.log
+*.tmp
+
+# --- Configs ---
+# 建议过滤实际的配置文件，防止泄露 Redis 密码等敏感信息
+# 团队成员可以参考 config.yaml.example 自行创建
+config.yaml
+!config.yaml.example
+
+# --- OS Specific ---
+.DS_Store
+Thumbs.db
+
+# --- Dependencies ---
+# Go 依赖通常不提交，由 go.mod 管理
+# vendor/

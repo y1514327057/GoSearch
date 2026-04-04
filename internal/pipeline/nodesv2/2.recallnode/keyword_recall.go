@@ -12,7 +12,7 @@ func (n *KeyWordRecall) Name() string {
 	return "keyword_recall"
 }
 func (n *KeyWordRecall) Requires() []string {
-	return []string{""}
+	return []string{"term_extract"}
 }
 func (n *KeyWordRecall) Produces() []string {
 	return []string{""}
