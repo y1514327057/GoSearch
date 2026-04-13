@@ -3,6 +3,7 @@ package nodesdetect
 import (
 	"GoSearch/enum"
 	"GoSearch/internal/searchcontextdetect"
+	"GoSearch/rustcgo"
 	"strings"
 	"unicode"
 )
@@ -47,8 +48,17 @@ func (n *Normalize) goNormalize(src string) string {
 	}
 	return sb.String()
 }
-func (n *Normalize) rustNormalize(src string) string {
+func (n *Normalize) rustNormalize(ctx *searchcontextdetect.SearchContextDetect) error {
 	//一次CGO调用  实现全部的内容
 	//AC自动机+向量计算
-	return ""
+	res, err := rustcgo.Detect(ctx.CleanText)
+	if err != nil {
+		return err
+	}
+	ctx.Matches = res.Matches
+	if res.HasSensitive {
+		ctx.IsMalicious = true
+		ctx.Reason = "Sensitive content detected by AC automaton"
+	}
+	return nil
 }

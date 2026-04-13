@@ -5,9 +5,13 @@ import (
 	"GoSearch/internal/searchcontextdetect"
 )
 
-//TODO RUST重写该模块
+type TrieNode struct {
+	children map[rune]*TrieNode
+	isEnd    bool
+}
 
 type KeyWord struct {
+	root *TrieNode
 }
 
 func (n *KeyWord) Name() string {
@@ -27,7 +31,7 @@ func (n *KeyWord) Strategy() enum.FailureStrategy {
 // 敏感词匹配
 func (n *KeyWord) Run(ctx *searchcontextdetect.SearchContextDetect) error {
 	text := ctx.NormalizeText
-	if ctx.IsLarge {
+	if ctx.IsLarge || ctx.Abort {
 		return nil
 	}
 	found := n.goFastMatch(text)
@@ -38,5 +42,19 @@ func (n *KeyWord) Run(ctx *searchcontextdetect.SearchContextDetect) error {
 }
 func (n *KeyWord) goFastMatch(text string) bool {
 	//实现一个简单的Trie树
+	runes := []rune(text)
+	for i := 0; i < len(runes); i++ {
+		curr := n.root
+		for j := i; j < len(runes); j++ {
+			if next, ok := curr.children[runes[j]]; ok {
+				curr = next
+				if curr.isEnd {
+					return true
+				}
+			} else {
+				break
+			}
+		}
+	}
 	return false
 }
