@@ -39,6 +39,8 @@ func SetupHandlerV2(pipeline *pipeline.PipelineV2, engine *mysearchengine.Simple
 	mux.Handle("/searchv2", searchV2(pipeline))
 	return mux
 }
+
+// 恶意文本检测请求
 func DetectHandler(pipeline *pipeline.PipelineDetect) http.Handler {
 	mux := http.NewServeMux()
 	mux.Handle("/detect", detectFile(pipeline))

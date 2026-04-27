@@ -24,9 +24,6 @@ func (n *MLNode) Strategy() enum.FailureStrategy {
 
 // 分类模型
 func (n *MLNode) Run(ctx *searchcontextdetect.SearchContextDetect) error {
-	//TODO分类模型
-	//Python提供训练模型
-	//GO端来调用
 
 	return nil
 }

@@ -29,15 +29,17 @@ func (n *Normalize) Strategy() enum.FailureStrategy {
 // 停用词去除+标准化
 func (n *Normalize) Run(ctx *searchcontextdetect.SearchContextDetect) error {
 	text := ctx.CleanText
-	//判断  是否是大文本，大文本走RUST 小文本本地调 防止CGO开销
 	if ctx.IsLarge {
-		//TODO CGO
-		ctx.NormalizeText = n.rustNormalize(text)
+		if err := n.rustNormalize(ctx); err != nil {
+			return err
+		}
 	} else {
 		ctx.NormalizeText = n.goNormalize(text)
 	}
 	return nil
 }
+
+// 统一大小写
 func (n *Normalize) goNormalize(src string) string {
 	var sb strings.Builder
 	sb.Grow(len(src))
@@ -48,9 +50,10 @@ func (n *Normalize) goNormalize(src string) string {
 	}
 	return sb.String()
 }
+
+// 大文本直接走这个 RUST逻辑
 func (n *Normalize) rustNormalize(ctx *searchcontextdetect.SearchContextDetect) error {
-	//一次CGO调用  实现全部的内容
-	//AC自动机+向量计算
+	//调用rustcgo的方法
 	res, err := rustcgo.Detect(ctx.CleanText)
 	if err != nil {
 		return err

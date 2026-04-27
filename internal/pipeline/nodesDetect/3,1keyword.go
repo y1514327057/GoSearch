@@ -40,8 +40,9 @@ func (n *KeyWord) Run(ctx *searchcontextdetect.SearchContextDetect) error {
 	}
 	return nil
 }
+
+// 前缀树实现--->承接敏感词集合
 func (n *KeyWord) goFastMatch(text string) bool {
-	//实现一个简单的Trie树
 	runes := []rune(text)
 	for i := 0; i < len(runes); i++ {
 		curr := n.root

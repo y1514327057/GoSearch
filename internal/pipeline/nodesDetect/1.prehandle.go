@@ -7,6 +7,7 @@ import (
 	"unicode/utf8"
 )
 
+// Big Text Check Treshold
 const LargeTextTreshold = 500
 
 type PreHandle struct {
@@ -32,7 +33,7 @@ func (n *PreHandle) Strategy() enum.FailureStrategy {
 func (n *PreHandle) Run(ctx *searchcontextdetect.SearchContextDetect) error {
 	rawText := ctx.Text
 	cleanText := strings.TrimSpace(rawText)
-	//Count Text Length Use UTF-8
+	//Count Text Length Use UTF-8 Format
 	textlen := utf8.RuneCountInString(cleanText)
 	ctx.TextLen = textlen
 	//Judge Text type

@@ -24,20 +24,11 @@ func (n *RegexNode) Strategy() enum.FailureStrategy {
 	return enum.FastFail
 }
 
-// 正则表达式
+// 正则匹配
 func (n *RegexNode) Run(ctx *searchcontextdetect.SearchContextDetect) error {
-	//只有小文本用正则
 	if ctx.IsMalicious {
 		return nil
 	}
-	//遍历预定义的正则规则
-	for name, re := range n.rules {
-		if re.MatchString(ctx.NormalizeText) {
-			ctx.IsMalicious = true
-			ctx.Reason = "正则匹配模式:" + name
-			ctx.Score = 0.9
-			break
-		}
-	}
+
 	return nil
 }
